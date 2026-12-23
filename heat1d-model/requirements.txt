@@ -1,0 +1,1 @@
+heat1d @ git+https://github.com/phayne/heat1d.git@5b73a6c#subdirectory=python
