@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NightRoot dig simulator</title>
-<meta name="claude:search" content="An interactive simulator of a small pod that screws itself down into sand. Sliders change the auger width, sand, added weight, motor and gravity, and a cutaway view shows the pod digging with its forces, torque and depth. Charts show where it stalls, compare nose shapes and overlay measurements from a real dig. Also: burrowing robot, auger physics, resistive force theory.">
+<title>Auger dig simulator by NightRoot</title>
+<meta name="description" content="A free simulator for anything that screws itself into dry sand: burrowing robots, buried sensors and ground anchors.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..750&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17150f);--ink:light-dark(#1b170e,#f5efe0);--soft:light-dark(#645c4a,#b9af98);--line:light-dark(#d9d2c1,#443e30);--sand:light-dark(#e3b75f,#8f6a26);--act:light-dark(#1746d1,#8fabff);--bad:light-dark(#b3201a,#ff8d80);--on:light-dark(#fff,#10131f)}
@@ -13,7 +13,7 @@ h1,h2{line-height:1.08;margin:0;font-weight:700;font-stretch:88%;text-wrap:balan
 </style></head><body>
 <style>
 #lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-#stage{position:relative;min-height:620px}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{position:relative;min-height:620px}#cv{position:sticky;top:0;width:100%;height:100%;max-height:max(620px,min(100vh,900px));display:block}
 #side{padding:26px max(16px,3vw) 30px}#side h1{font-size:18px;font-stretch:100%;font-weight:600;color:var(--soft)}
 #verdict{font-size:34px;line-height:1.06;font-weight:700;font-stretch:88%;margin:8px 0 6px;text-wrap:balance}#verdict.bad{color:var(--bad)}#why{margin:0;font-size:15px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
@@ -24,18 +24,19 @@ button.main{background:var(--act);color:var(--on);border-color:var(--act);font-w
 .f{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:14px 0}.f output{font-weight:650;font-variant-numeric:tabular-nums}
 .f input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--act);margin:0}.f small,.f select{grid-column:1/-1;width:100%}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--act)}summary::after{content:"+";margin-left:auto;font-size:22px}details[open]>summary::after{content:"\2212"}details{border-top:1px solid var(--line)}
-#nums{display:flex;gap:8px 26px;flex-wrap:wrap;margin:18px 0 0;padding:14px 0;border-block:1px solid var(--line)}#nums b{display:block;font-size:21px;line-height:1.15;font-variant-numeric:tabular-nums;min-width:4.4em}
-@media(max-width:640px){#lab{grid-template-columns:minmax(0,1fr)}#stage{min-height:440px}}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px 16px;margin:0 0 20px;padding:0;border:0}.g legend{font-weight:650;margin-bottom:8px}.g label{font-size:14px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.g input,.g select{font:inherit;font-size:16px;min-height:44px;width:100%;padding:0 10px;border:1px solid var(--soft);border-radius:4px;background:var(--bg);color:var(--ink)}.g input:invalid{border:2px solid var(--bad)}
+#nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:12px;margin:18px 0 0;padding:14px 0;border-block:1px solid var(--line)}#nums b{display:block;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){#lab{grid-template-columns:minmax(0,1fr)}#stage{height:440px;min-height:0}}
 </style>
 <main><div id="lab">
 <div id="stage"><canvas id="cv" role="img" aria-label="Cutaway of the pod digging into sand"></canvas></div>
-<div id="side"><h1>NightRoot dig simulator</h1>
+<div id="side"><h1>Auger dig simulator by NightRoot</h1>
 <p id="verdict" aria-live="polite"></p><p class="s" id="why"></p>
 <div id="nums"></div>
-<div class="row"><button class="main" id="play">Dig again</button><span class="seg"><button id="earth" aria-pressed="true">Earth</button><button id="moon" aria-pressed="false">Moon</button></span><button id="reset">Reset</button></div>
-<div id="ctl"></div><details id="more"><summary>Match your pod and motor</summary><div id="ctl2"></div></details></div></div>
+<div class="row"><button class="main" id="play">Dig again</button><span class="seg"><button id="earth" aria-pressed="true">Earth</button><button id="moon" aria-pressed="false">Moon</button><button id="mars" aria-pressed="false">Mars</button></span><button id="reset">Reset</button></div>
+<div id="ctl"></div><details id="more"><summary>Enter your own digger</summary><div id="ctl2"></div></details></div></div>
 <style>#charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}#charts svg{width:100%;height:320px;display:block;overflow:visible}@media(max-width:760px){#charts{grid-template-columns:minmax(0,1fr)}}text{font:14px Archivo,sans-serif;fill:var(--ink)}.ax{stroke:var(--line)}</style>
-<div class="wrap" id="charts"><section><h2>Where it stops</h2><p class="s">The pod keeps going down while its downward force is bigger than the sand's push back. It stalls where the lines cross.</p><svg id="c1" role="img" aria-label="Force against depth"></svg></section>
+<div class="wrap" id="charts"><section><h2>Where it stops</h2><p class="s">The digger keeps going down while its downward force is bigger than the sand's push back. It stalls where the lines cross.</p><svg id="c1" role="img" aria-label="Force against depth"></svg></section>
 <section><h2>Depth over time</h2><p class="s">Points from your real dig appear here once you add them below.</p><svg id="c2" role="img" aria-label="Depth against time"></svg></section></div>
 <style>#real{border-top:1px solid var(--line)}#rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 36px;margin-top:14px}@media(max-width:760px){#rg{grid-template-columns:minmax(0,1fr)}}textarea{font:16px/1.5 ui-monospace,Consolas,monospace;width:100%;height:190px;padding:10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}#rout{font-size:20px;line-height:1.35;font-weight:600;margin-top:0}</style>
 <div id="real"><div class="wrap"><h2>Compare with your real dig</h2><div id="rg"><div><label for="data">One reading per line: seconds, tip depth in cm</label><textarea id="data" spellcheck="false" placeholder="0, 0
@@ -50,32 +51,39 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 <p><b id="calr"></b> <small>The numbers filled in are examples.</small></p><button id="use">Use this sand</button></section>
 <section><h2>How far to trust it</h2><ul>
 <li><b>Sand cleared from under the body</b> is your setting, not a prediction. It is the biggest unknown, and only real digs can show it.</li>
-<li><b>Auger pull is a best case.</b> It assumes both turns grip fresh sand at full strength.</li>
-<li><b>Moon mode changes gravity only.</b> Real lunar soil is also clingy and tightly packed, which should make digging harder.</li>
-<li><b>Salt crusts and rocks</b> are not included.</li></ul>
+<li><b>Built for augers in dry, loose sand.</b> It does not cover scoops, clay, wet soil, crusts or rocks.</li>
+<li><b>Not checked against real digs yet.</b> Use it to compare designs and spot problems, not as proof.</li>
+<li><b>Auger pull is a best case.</b> It assumes every turn grips fresh sand at full strength.</li>
+<li><b>Moon and Mars change gravity only.</b> Real lunar soil is also clingy and tightly packed, which should make digging harder.</li></ul>
 <details><summary>How it works</summary><p>The sand's push on each small piece of the nose grows with depth and depends on the piece's tilt and direction. That is resistive force theory. The tilt values are the published averages from <a href="https://arxiv.org/abs/1303.7065">Li, Zhang and Goldman, 2013</a>. The motor's torque sets how hard the auger can pull. The slip between turning and sinking is a simple straight-line assumption.</p></details></section></div></main>
 <script src="sim.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),D={auger:76,core:30,pitch:40,shape:'cyl',power:70,rpm:60,stall:1,mass:.8,extra:0,stiffness:.25,cleared:50,gravity:1,target:30};
-let P={...D},R,t0=0,playing=true,clock=0;
+const $=id=>document.getElementById(id),D={...DEFAULTS};
+let P={...D},base={auger:D.auger,core:D.core,shape:D.shape},R,t0=0,playing=true,clock=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const noses=[['76 mm (current design)',{auger:76,core:30,shape:'cyl'}],['80 mm',{auger:80,core:30,shape:'cyl'}],['85 mm',{auger:85,core:30,shape:'cyl'}],['76 mm, wide center',{auger:76,core:74,shape:'taper'}],['85 mm, wide center',{auger:85,core:74,shape:'taper'}]];
-const F=[['cleared','Sand cleared from under the body',0,100,1,v=>v+'%','Unknown until you test. At 0% the sand has nowhere to go.'],['stiffness','Sand stiffness',.1,1,.01,v=>v.toFixed(2)+' N/cm³','Loose grains are about 0.2 to 0.25, packed about 0.35 to 0.5.'],['extra','Added weight',0,20,.5,v=>v+' kg'],['target','Target depth of the tip',20,50,1,v=>v+' cm','The battery sits about 18 cm above the tip.'],['auger','Auger width',76,100,1,v=>v+' mm'],['pitch','Auger pitch',20,60,1,v=>v+' mm'],['mass','Pod weight',.3,2,.05,v=>v.toFixed(2)+' kg','0.80 is a guess. Weigh yours.'],['power','Motor power',30,100,5,v=>v+'%','Match the firmware: p70 is 70%.'],['stall','Motor stall torque',.3,3,.1,v=>v.toFixed(1)+' N·m','A similar 60 RPM motor lists about 1.0. Check yours.']];
+// The last two are made-up examples to start from, not real products.
+const presets=[['NightRoot pod',{}],['Example: small sensor probe',{auger:40,core:14,pitch:20,nose:60,body:36,bodyLen:90,fins:3,finWidth:8,finLen:40,mass:.25,rpm:100,stall:.4,volts:6,amps:1.5,idle:.08,power:100,target:15}],['Example: ground anchor',{auger:150,core:30,pitch:70,nose:200,body:30,bodyLen:600,fins:0,mass:4,rpm:20,stall:60,volts:24,amps:15,idle:.8,power:100,target:70}]];
+let noses=[];
+function setNoses(){const w=m=>Math.round(base.auger*m),b=base.auger,wide=a=>({auger:a,core:Math.max(base.core,b-2),shape:'taper'});noses=[[`${b} mm (yours)`,{...base}],[`${w(1.05)} mm`,{...base,auger:w(1.05)}],[`${w(1.12)} mm`,{...base,auger:w(1.12)}],[`${b} mm, wide center`,wide(b)],[`${w(1.12)} mm, wide center`,wide(w(1.12))]];$('pick').innerHTML=noses.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')}
+const F=[['cleared','Sand cleared from under the body',0,100,1,v=>v+'%','Unknown until you test. At 0% the sand has nowhere to go.'],['stiffness','Sand stiffness',.1,1,.01,v=>v.toFixed(2)+' N/cm³','Loose grains are about 0.2 to 0.25, packed about 0.35 to 0.5.'],['extra','Added weight',0,20,.5,v=>v+' kg']];
+const G=[['Nose',[['auger','Auger width (mm)',10,400],['core','Center width (mm)',4,390],['pitch','Pitch (mm)',5,300],['nose','Length (mm)',20,600]]],['Body',[['body','Width (mm)',5,400],['bodyLen','Length (mm)',10,2000],['mass','Weight (kg)',.01,200]]],['Fins',[['fins','How many',0,12,1],['finWidth','Width (mm)',1,200],['finLen','Length (mm)',5,1000]]],['Motor',[['stall','Stall torque (N·m)',.01,1000],['rpm','Free speed (RPM)',1,1000],['power','Power (%)',10,100],['volts','Voltage (V)',1,400],['amps','Stall current (A)',.05,200],['idle','Free current (A)',0,50]]],['Goal',[['target','Tip depth (cm)',5,150]]]];
 const slider=([k,n,a,b,s,,h])=>`<div class="f"><label for="${k}">${n}</label><output id="o-${k}"></output><input type="range" id="${k}" min="${a}" max="${b}" step="${s}">${h?`<small>${h}</small>`:''}</div>`;
-$('ctl').innerHTML='<div class="f"><label for="nose">Nose</label><select id="nose">'+noses.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')+'<option value="-1" hidden>Custom</option></select></div>'+F.slice(0,3).map(slider).join('');$('ctl2').innerHTML=F.slice(3).map(slider).join('');
-function sync(){for(const[k,,,,,f]of F){$(k).value=P[k];$('o-'+k).textContent=f(P[k])}$('nose').value=noses.findIndex(([,q])=>q.auger===P.auger&&q.shape===P.shape);$('earth').ariaPressed=P.gravity===1;$('moon').ariaPressed=P.gravity!==1}
+$('ctl').innerHTML='<div class="f"><label for="pre">Digger</label><select id="pre">'+presets.map(([n],i)=>`<option value="${i}">${n}</option>`).join('')+'<option value="-1" hidden>Your own</option></select></div><div class="f"><label for="pick">Nose</label><select id="pick"></select></div>'+F.map(slider).join('');
+$('ctl2').innerHTML=G.map(([t,fs])=>`<fieldset class="g"><legend>${t}</legend>${fs.map(([k,n,a,b,s])=>`<label for="${k}">${n}<input type="number" id="${k}" min="${a}" max="${b}" step="${s||'any'}" inputmode="decimal" required></label>`).join('')}${t==='Nose'?'<label for="shape">Center shape<select id="shape"><option value="cyl">Straight</option><option value="taper">Cone</option></select></label>':''}</fieldset>`).join('');
+function sync(){for(const[k,,,,,f]of F){$(k).value=P[k];$('o-'+k).textContent=f(P[k])}for(const[,fs]of G)for(const[k]of fs)if(document.activeElement!==$(k))$(k).value=P[k];$('shape').value=P.shape;$('pick').value=noses.findIndex(([,q])=>q.auger===P.auger&&q.core===P.core&&q.shape===P.shape);$('earth').ariaPressed=P.gravity===1;$('moon').ariaPressed=P.gravity===1/6;$('mars').ariaPressed=P.gravity===.38}
+function load(i){P={...D,...presets[i][1],gravity:P.gravity,stiffness:P.stiffness};base={auger:P.auger,core:P.core,shape:P.shape};setNoses();$('pre').value=i;document.activeElement?.blur?.();sync();run()}
 const f1=v=>v.toFixed(1);
 function run(replay=true){R=simulate(P);const ok=R.why==='done',v=$('verdict');v.className=ok?'':'bad';
- v.textContent=ok?`Reaches ${P.target} cm in ${R.time.toFixed(0)} s`:`Stalls at ${f1(R.depth)} cm`;
- const c=minCleared(P),e=ok?0:minExtra(P),l=R.rows.at(-1),big=l.shelf>=l.tip&&l.shelf>=l.side?'the flat bottom of the body':l.tip>=l.side?'the center of the nose':'rubbing along the body';
- $('why').textContent=ok?`It would still get there with as little as ${c}% of the sand cleared.`:`Most of the push back comes from ${big}, and ${R.why==='torque'?'the motor has no torque left':'the auger cannot pull any harder'}. To reach ${P.target} cm it needs ${c===null?'more than clearing alone':`at least ${c}% of the sand cleared`}${e===null?'.':`, or about ${e} kg of added weight.`}`;
+ v.textContent=ok?`Reaches ${P.target} cm in ${R.time.toFixed(0)} s`:R.why==='time'?`Only ${f1(R.depth)} cm deep after 10 minutes`:`Stalls at ${f1(R.depth)} cm`;
+ const slow=R.why==='time',c=slow?null:minCleared(P),e=ok||slow?0:minExtra(P),l=R.rows.at(-1),big=l.shelf>=l.tip&&l.shelf>=l.side?'the flat bottom of the body':l.tip>=l.side?'the center of the nose':'rubbing along the body';
+ $('why').textContent=ok?`It would still get there with as little as ${c}% of the sand cleared.`:slow?'It is still moving, but too slowly to finish. Try a faster motor or a longer pitch.':`Most of the push back comes from ${big}, and ${R.why==='torque'?'the motor has no torque left':'the auger cannot pull any harder'}. To reach ${P.target} cm it needs ${c===null?'more than clearing alone':`at least ${c}% of the sand cleared`}${e===null?'.':`, or about ${e} kg of added weight.`}`;
  if(replay){clock=still?1e9:0;playing=true}charts();real();clearTimeout(run.t);run.t=setTimeout(compare,120)}
 // ---- real dig ----
 function pts(){return $('data').value.split('\n').map(l=>(l.match(/\d+(\.\d+)?/g)||[]).map(Number)).filter(q=>q.length>1).map(q=>[q[0],q[1]]).sort((a,b)=>a[0]-b[0])}
 const depthAt=(r,t)=>r.rows[Math.min(r.rows.length-1,Math.max(0,Math.round(t/.1)))].z;
-const miss=(p,d)=>{const r=simulate({...p,target:60});return d.reduce((s,[t,z])=>s+Math.abs(depthAt(r,t)-z),0)/d.length};
-function real(msg){const d=pts();$('fit').disabled=d.length<3;if(d.length<3){$('rout').textContent='Add at least three readings.';$('rnote').textContent='Set the sliders to match your test first: nose, sand, pod weight and motor power.';return}
+const miss=(p,d)=>{const r=simulate({...p,target:Math.max(60,P.target*1.5)});return d.reduce((s,[t,z])=>s+Math.abs(depthAt(r,t)-z),0)/d.length};
+function real(msg){const d=pts();$('fit').disabled=d.length<3;if(d.length<3){$('rout').textContent='Add at least three readings.';$('rnote').textContent='Match the settings to your test first: size, sand, weight and motor.';return}
  const m=miss(P,d);$('rout').textContent=msg||`On average, the simulator is ${f1(m)} cm away from your readings.`;$('rnote').textContent=msg?`After that change, the average gap is ${f1(m)} cm.`:'Find the best match changes only the sand cleared setting, because nobody can measure that directly.'}
 $('fit').onclick=()=>{const d=pts();let best=[1e9,0];for(let c=0;c<=100;c++){const m=miss({...P,cleared:c},d);if(m<best[0]-1e-6)best=[m,c]}P.cleared=best[1];sync();run();real(best[0]>3?`Closest is ${best[1]}% cleared, but it still doesn't fit well. Check the sand, weight and motor settings.`:`Your dig fits best with ${best[1]}% of the sand cleared.`)};
 const save=()=>{try{localStorage.setItem('nightroot-dig',$('data').value)}catch{}};
@@ -85,50 +93,52 @@ function plot(id,xs,xm,ym,lx,ly,series,extra=''){const s=$(id),W=s.clientWidth,H
  const tick=m=>{const r=m/4,p=10**Math.floor(Math.log10(r)),k=[1,2,5,10].find(q=>q*p>=r)*p,o=[];for(let v=0;v<=m*1.001;v+=k)o.push(v);return o};
  let h=tick(ym).map(v=>`<line class="ax" x1="${l}" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end">${+v.toFixed(2)}</text>`).join('')+tick(xm).map(v=>`<text x="${X(v)}" y="${H-b+20}" text-anchor="middle">${+v.toFixed(2)}</text>`).join('')+`<text x="${W-14}" y="${H-4}" text-anchor="end">${lx}</text><text x="0" y="12">${ly}</text>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=`<clipPath id="k${id}"><rect x="${l}" y="20" width="${W-l-14}" height="${H-b-20}"/></clipPath>`+h+series.map(([pts,col,name,at])=>{const q=pts[Math.min(pts.length-1,at)];return`<polyline clip-path="url(#k${id})" fill="none" stroke="${col}" stroke-width="3" points="${pts.map(([a,c])=>X(a)+','+Y(c)).join(' ')}"/>`+(name?`<text x="${Math.min(X(q[0])+12,W-150)}" y="${Math.max(38,Y(q[1])+(at<60?6:-10))}" style="fill:${col};font-weight:650">${name}</text>`:'')}).join('')+(typeof extra==='function'?extra(X,Y):'')}
-function charts(){const zs=[];for(let z=.5;z<=50;z+=.5)zs.push(z);const fs=zs.map(z=>forces(z,P)),a=fs.map((f,i)=>[zs[i],available(f,P)]),r=fs.map((f,i)=>[zs[i],f.resist]);
+function charts(){const zm=Math.max(50,P.target*1.25),st=zm/100,zs=[];for(let i=1;i<=100;i++)zs.push(i*st);const fs=zs.map(z=>forces(z,P)),a=fs.map((f,i)=>[zs[i],available(f,P)]),r=fs.map((f,i)=>[zs[i],f.resist]);
  const m=Math.max(1,Math.max(...a.map(v=>v[1]))*1.7);
- plot('c1',0,50,m,'Tip depth (cm)','Newtons',[[a,'var(--act)','Downward force',60],[r,'var(--bad)','Sand pushing back',Math.max(8,r.findIndex(v=>v[1]>m*.8))]],(X,Y)=>`<line x1="${X(P.target)}" x2="${X(P.target)}" y1="24" y2="${Y(0)}" stroke="var(--soft)" stroke-dasharray="4 5"/><text x="${X(P.target)+6}" y="${Y(0)-8}">target</text>`);
+ plot('c1',0,zm,m,'Tip depth (cm)','Newtons',[[a,'var(--act)','Downward force',60],[r,'var(--bad)','Sand pushing back',Math.max(8,r.findIndex(v=>v[1]>m*.8))]],(X,Y)=>`<line x1="${X(P.target)}" x2="${X(P.target)}" y1="24" y2="${Y(0)}" stroke="var(--soft)" stroke-dasharray="4 5"/><text x="${X(P.target)+6}" y="${Y(0)-8}">target</text>`);
  const D2=pts(),tm=Math.max(5,R.time*1.1,...D2.map(q=>q[0]*1.05));plot('c2',0,tm,Math.max(P.target,R.depth,...D2.map(q=>q[1]))*1.15,'Seconds','Tip depth (cm)',[[R.rows.map(q=>[q.t,q.z]),'var(--act)','',0]],(X,Y)=>`<line x1="${X(0)}" x2="${X(tm)}" y1="${Y(P.target)}" y2="${Y(P.target)}" stroke="var(--soft)" stroke-dasharray="4 5"/><text x="${X(tm)}" y="${Y(P.target)-8}" text-anchor="end">target</text>`+D2.map(([a,c])=>`<circle cx="${X(a)}" cy="${Y(c)}" r="6" style="fill:var(--bad);stroke:var(--bg);stroke-width:2"/>`).join(''))}
 // ---- cutaway ----
 const cv=$('cv'),g=cv.getContext('2d');let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,grain=Array.from({length:1500},()=>[rnd(),rnd(),rnd()]);
 let spin=0,last=0;
 function draw(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(playing)clock+=dt;const row=R.rows[Math.min(R.rows.length-1,Math.floor(clock/.1))],end=clock>=R.time;if(playing&&!end)spin+=row.w*dt;
- $('nums').innerHTML=[[f1(row.z)+' cm','tip depth'],[Math.min(clock,R.time).toFixed(0)+' s','time'],[(row.torque/100).toFixed(2)+' N·m','motor torque'],[row.mA.toFixed(0)+' mA','motor current']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
+ $('nums').innerHTML=[[f1(row.z)+' cm','tip depth'],[Math.min(clock,R.time).toFixed(0)+' s','time'],[(row.torque/100).toFixed(2)+' N·m','motor torque'],[row.mA<2000?row.mA.toFixed(0)+' mA':(row.mA/1000).toFixed(1)+' A','motor current'],[(row.fin/100).toFixed(2)+' N·m','fins can hold']].map(([a,b])=>`<div><b>${a}</b><small>${b}</small></div>`).join('');
  const W=cv.clientWidth,H=cv.clientHeight,q=devicePixelRatio||1;if(cv.width!==Math.round(W*q)||cv.height!==Math.round(H*q)){cv.width=Math.round(W*q);cv.height=Math.round(H*q)}g.setTransform(q,0,0,q,0,0);
- const moon=P.gravity!==1,k=H/88,sy=k*31,cx=W*.5,Y=z=>sy+z*k;
- g.fillStyle=moon?'#0b0b0d':'#9fd0e6';g.fillRect(0,0,W,sy);if(moon){g.fillStyle='#fff';for(let i=0;i<60;i++)g.fillRect(grain[i][0]*W,grain[i][1]*sy,1.6,1.6)}
- const layers=moon?['#a9a7a2','#96948f','#84827d']:['#e3b75f','#d5a54b','#c4923a'];layers.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,sy+i*(H-sy)/3,W,(H-sy)/3+1)});
+ const moon=P.gravity===1/6,mars=P.gravity===.38,N=P.nose/10,L=N+P.bodyLen/10,u=L/23,below=Math.max(P.target+7,Math.min(57,P.target*1.9)),k=Math.min(H/(L*31/23+below),W*.6/Math.max(P.auger/10,P.body/10+P.finWidth/5)),sy=Math.max(k*L*31/23,H-below*k),cx=W*.5,Y=z=>sy+z*k;
+ g.fillStyle=moon?'#0b0b0d':mars?'#e2c3a4':'#9fd0e6';g.fillRect(0,0,W,sy);if(moon){g.fillStyle='#fff';for(let i=0;i<60;i++)g.fillRect(grain[i][0]*W,grain[i][1]*sy,1.6,1.6)}
+ const layers=moon?['#a9a7a2','#96948f','#84827d']:mars?['#c9794a','#b9693c','#a65a30']:['#e3b75f','#d5a54b','#c4923a'];layers.forEach((c,i)=>{g.fillStyle=c;g.fillRect(0,sy+i*(H-sy)/3,W,(H-sy)/3+1)});
  g.fillStyle='rgba(60,40,10,.26)';for(const[a,b,c]of grain)g.fillRect(a*W,sy+4+b*(H-sy),1+c*2,1+c*2);
- g.font='600 14px Archivo,sans-serif';g.textBaseline='middle';g.fillStyle='#1b170e';for(let z=10;z<=50;z+=10){if(Math.abs(z-P.target)<3)continue;g.fillRect(0,Y(z)-1,14,2);g.fillText(z+' cm',20,Y(z))}
+ g.font='600 14px Archivo,sans-serif';g.textBaseline='middle';g.fillStyle='#1b170e';const zs=[1,2,5,10,20,50].find(q=>q*k>=44)||50;for(let z=zs;Y(z)<H-8;z+=zs){if(Math.abs(z-P.target)*k<20)continue;g.fillRect(0,Y(z)-1,14,2);g.fillText(z+' cm',20,Y(z))}
  g.fillStyle='#1746d1';for(let x=108;x<W;x+=14)g.fillRect(x,Y(P.target)-1,7,2);g.fillText(P.target+' cm target',14,Y(P.target));
- const tip=row.z,y=h=>Y(tip-h),R2=P.auger/20*k,rb=3.75*k,hole=Math.max(R2,rb);
- g.fillStyle='rgba(40,25,5,.3)';if(tip>10)g.fillRect(cx-hole-2,sy,2*hole+4,Y(tip-10)-sy);
- const pile=Math.min(4,tip*.13)*k;g.fillStyle=layers[0];for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*hole,sy+1);g.quadraticCurveTo(cx+s*(hole+pile*.6),sy-pile*1.7,cx+s*(hole+pile*4),sy+1);g.fill()}
+ const tip=row.z,y=h=>Y(tip-h),R2=P.auger/20*k,rb=P.body/20*k,fw=P.finWidth/10*k,fl=Math.min(P.finLen/10,L-N),f0=N+Math.min(2.5,(L-N-fl)/2),hole=Math.max(R2,rb);
+ g.fillStyle='rgba(40,25,5,.3)';if(tip>N)g.fillRect(cx-hole-2,sy,2*hole+4,Y(tip-N)-sy);
+ const pile=Math.min(4*u,tip*.13)*Math.min(1,P.auger/76)*k;g.fillStyle=layers[0];for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*hole,sy+1);g.quadraticCurveTo(cx+s*(hole+pile*.6),sy-pile*1.7,cx+s*(hole+pile*4),sy+1);g.fill()}
  // cable
- g.strokeStyle='#22201b';g.lineWidth=3;g.beginPath();g.moveTo(cx+1.5*k,y(24));g.bezierCurveTo(cx+2*k,y(33),cx+12*k,sy-14*k,W+10,sy-5*k);g.stroke();
+ g.strokeStyle='#22201b';g.lineWidth=3;g.beginPath();g.moveTo(cx+rb*.4,y(L));g.bezierCurveTo(cx+rb*.5,y(L*1.43),cx+3.2*rb,sy-14*u*k,W+10,sy-5*u*k);g.stroke();
  const metal=(x0,x1,a,b,c)=>{const m=g.createLinearGradient(x0,0,x1,0);m.addColorStop(0,a);m.addColorStop(.35,b);m.addColorStop(1,c);return m};
  // fins, body, cap
- g.fillStyle='#8b9097';for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*rb,y(12.5));g.lineTo(cx+s*(rb+k),y(13.5));g.lineTo(cx+s*(rb+k),y(20.5));g.lineTo(cx+s*rb,y(20.5));g.fill()}
- g.fillStyle=metal(cx-rb,cx+rb,'#c9ccd0','#f7f8f9','#90959c');g.fillRect(cx-rb,y(23),2*rb,13*k);
- g.fillStyle='rgba(27,23,14,.12)';g.fillRect(cx-2.5*k,y(20),5*k,2.6*k*1.5);g.fillStyle='#1b170e';g.textAlign='center';if(k>5.4)g.fillText('battery',cx,y(18));g.textAlign='left';
- g.fillStyle='#4d525a';g.fillRect(cx-rb,y(23.6),2*rb,.6*k);g.strokeStyle='#4d525a';g.lineWidth=.5*k;g.beginPath();g.arc(cx-1.2*k,y(23.6),1.2*k,Math.PI,0);g.stroke();
+ if(P.fins){g.fillStyle='#8b9097';for(const s of[-1,1]){g.beginPath();g.moveTo(cx+s*rb,y(f0));g.lineTo(cx+s*(rb+fw),y(f0+fl*.12));g.lineTo(cx+s*(rb+fw),y(f0+fl));g.lineTo(cx+s*rb,y(f0+fl));g.fill()}}
+ g.fillStyle=metal(cx-rb,cx+rb,'#c9ccd0','#f7f8f9','#90959c');g.fillRect(cx-rb,y(L),2*rb,(L-N)*k);
+ g.fillStyle='#4d525a';g.fillRect(cx-rb,y(L)-.6*u*k,2*rb,.6*u*k);
  // nose center
- g.fillStyle=metal(cx-3*k,cx+3*k,'#f08a4b','#ffb27d','#b9551c');g.beginPath();for(let h=0;h<=10;h+=.25)g.lineTo(cx-coreR(h,P)*k,y(h));for(let h=10;h>=0;h-=.25)g.lineTo(cx+coreR(h,P)*k,y(h));g.fill();
+ g.fillStyle=metal(cx-P.core/20*k,cx+P.core/20*k,'#f08a4b','#ffb27d','#b9551c');g.beginPath();for(let i=0;i<=40;i++){const h=N*i/40;g.lineTo(cx-coreR(h,P)*k,y(h))}for(let i=40;i>=0;i--){const h=N*i/40;g.lineTo(cx+coreR(h,P)*k,y(h))}g.fill();
  // flights: front half of a right-hand helix, turning clockwise from above
- const pt=P.pitch/10;for(const front of[0,1]){for(let h=1;h<9;h+=.08){const a=2*Math.PI*h/pt-spin,s=Math.sin(a);if((s>0)!==!!front)continue;const r=flightR(h,P),c=coreR(h,P),x=-Math.cos(a);if(r<=c)continue;if(!front&&Math.abs(x)*r<c)continue;g.strokeStyle=front?'#d8642a':'#8f3d10';g.lineWidth=.3*k;g.beginPath();g.moveTo(cx+x*c*k,y(h));g.lineTo(cx+x*r*k,y(h));g.stroke();if(front){const a2=a+2*Math.PI*.09/pt;g.strokeStyle='#ffa066';g.lineWidth=.32*k;g.beginPath();g.moveTo(cx+x*r*k,y(h));g.lineTo(cx-Math.cos(a2)*r*k,y(h+.09));g.stroke()}}}
+ const pt=P.pitch/10,dh=N*.008;for(const front of[0,1]){for(let h=N*.1;h<N*.9;h+=dh){const a=2*Math.PI*h/pt-spin,s=Math.sin(a);if((s>0)!==!!front)continue;const r=flightR(h,P),c=coreR(h,P),x=-Math.cos(a);if(r<=c)continue;if(!front&&Math.abs(x)*r<c)continue;g.strokeStyle=front?'#d8642a':'#8f3d10';g.lineWidth=N*.03*k;g.beginPath();g.moveTo(cx+x*c*k,y(h));g.lineTo(cx+x*r*k,y(h));g.stroke();if(front){const a2=a+2*Math.PI*dh*1.12/pt;g.strokeStyle='#ffa066';g.lineWidth=N*.032*k;g.beginPath();g.moveTo(cx+x*r*k,y(h));g.lineTo(cx-Math.cos(a2)*r*k,y(h+dh*1.12));g.stroke()}}}
  // force arrows
  const arrow=(x,y0,len,col,txt,side)=>{const s=Math.sign(len);if(Math.abs(len)<4)return;g.strokeStyle=g.fillStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+len-s*8);g.stroke();g.beginPath();g.moveTo(x-9,y0+len-s*10);g.lineTo(x+9,y0+len-s*10);g.lineTo(x,y0+len+s*2);g.fill();g.textAlign=side<0?'right':'left';g.fillText(txt,x+side*14,y0+len/2);g.textAlign='left'};
- const cap=.24*H,sc=v=>Math.min(cap,Math.sqrt(v)*k*.9),blue='#0b2f9e',red='#8c120d',dn=Math.min(row.resist,available(row,P))||row.weight,ax=cx-rb-3.2*k,bx=cx+rb+3.2*k,by=y(9);
+ const cap=.24*H,sc=v=>Math.min(cap,Math.sqrt(v)*H/88*.9),blue='#0b2f9e',red='#8c120d',dn=Math.min(row.resist,available(row,P))||row.weight,off=Math.max(R2,rb+fw)+14,ax=cx-off,bx=cx+off,by=y(N*.9);
  arrow(bx,by,-sc(row.resist),red,row.resist.toFixed(0)+' N up',1);arrow(ax,by-sc(dn),sc(dn),blue,dn.toFixed(0)+' N down',-1);
  if(end&&R.why!=='done'){g.fillStyle='#8c120d';g.textAlign='center';g.font='700 17px Archivo,sans-serif';g.fillText('Stalled',cx,Math.min(H-14,y(0)+22));g.textAlign='left'}
  requestAnimationFrame(draw)}
 for(const[k]of F)$(k).addEventListener('input',e=>{P[k]=+e.target.value;$('o-'+k).textContent=F.find(f=>f[0]===k)[5](P[k]);sync();run()});
-$('nose').onchange=e=>{Object.assign(P,noses[e.target.value][1]);sync();run()};
-$('play').onclick=()=>{clock=0;playing=true};$('earth').onclick=()=>{P.gravity=1;sync();run()};$('moon').onclick=()=>{P.gravity=1/6;sync();run()};$('reset').onclick=()=>{P={...D};sync();run()};
+for(const[,fs]of G)for(const[k]of fs)$(k).addEventListener('input',e=>{if(!e.target.checkValidity())return;P[k]=+e.target.value;if(k==='auger'||k==='core'){base={auger:P.auger,core:P.core,shape:P.shape};setNoses()}$('pre').value=-1;sync();run()});
+$('ctl2').addEventListener('focusout',()=>setTimeout(sync));
+$('shape').onchange=e=>{P.shape=e.target.value;base={auger:P.auger,core:P.core,shape:P.shape};setNoses();$('pre').value=-1;sync();run()};$('pre').onchange=e=>load(+e.target.value);
+$('mars').onclick=()=>{P.gravity=.38;sync();run()};
+$('pick').onchange=e=>{Object.assign(P,noses[e.target.value][1]);sync();run()};
+$('play').onclick=()=>{clock=0;playing=true};$('earth').onclick=()=>{P.gravity=1;sync();run()};$('moon').onclick=()=>{P.gravity=1/6;sync();run()};$('reset').onclick=()=>{P={...D};load(0)};
 $('cmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(P,noses[b.dataset.i][1]);sync();run();$('lab').scrollIntoView({behavior:still?'auto':'smooth'})};
 function cal(){const w=+$('dw').value,d=+$('dd').value,m=+$('dk').value,z=m*9.81/(Math.PI*w*w/4*d);$('calr').textContent=isFinite(z)&&z>0?`Stiffness: ${z.toFixed(2)} N/cm³.`:'Fill in all three numbers.';return z}
 for(const i of['dw','dd','dk'])$(i).addEventListener('input',cal);$('use').onclick=()=>{const z=cal();if(isFinite(z)&&z>0){P.stiffness=Math.min(1,Math.max(.1,+z.toFixed(2)));sync();run();$('lab').scrollIntoView({behavior:still?'auto':'smooth'})}};
-const boot=d=>{if(d&&d.P)P={...D,...d.P};try{$('data').value=localStorage.getItem('nightroot-dig')||''}catch{}if(d&&d.data)$('data').value=d.data;sync();run();cal();const ro=new ResizeObserver(charts);ro.observe($('c1'));requestAnimationFrame(draw)};
-window.claude?.hot?.snapshot?.(()=>({P,data:$('data').value}));window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+setNoses();try{$('data').value=localStorage.getItem('nightroot-dig')||''}catch{}sync();run();cal();new ResizeObserver(charts).observe($('c1'));requestAnimationFrame(draw);
 }
 </script></body></html>
