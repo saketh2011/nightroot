@@ -15,6 +15,8 @@ python -m venv venv
 .\venv\Scripts\python nightroot_mass.py
 ```
 
+On Mac or Linux, use `python3 -m venv venv` and then `venv/bin/python` in place of `.\venv\Scripts\python`.
+
 Do not use `pip install heat1d`. That version is out of date.
 
 ## Results
@@ -36,5 +38,5 @@ Do not use `pip install heat1d`. That version is out of date.
 
 - These are model estimates, not measurements.
 - The temperature model has undisturbed soil with no pod in it.
-- The current design does not save mass overall once the pod's own estimated weight is counted.
+- With typical insulation, the current design does not save mass overall once the pod's own estimated weight is counted.
 - Insulation quality, battery energy and pod weight are assumptions. They are listed at the top of `nightroot_mass.py`.

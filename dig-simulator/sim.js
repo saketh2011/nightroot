@@ -100,7 +100,7 @@ function simulate(p) {
   const out = [], w0 = p.rpm * 2 * Math.PI / 60 * p.power / 100, tMax = p.stall * 100 * p.power / 100;
   const imax = p.amps * 1000, i0 = p.idle * 1000;
   let z = .5, t = 0, wh = 0, why = 'time';
-  const dt = .1;
+  const dt = .1, crawl = Math.min(.02, .05 * p.pitch / 10 * w0 / (2 * Math.PI)); // slower than this (cm/s) counts as stalled
   while (t < 600) {
     const f = forces(z, p);
     const torque = f.tSkin + f.need * f.tPull, slip = f.pull > 0 ? f.need / f.pull : (f.need > 0 ? 1 : 0);
@@ -110,15 +110,17 @@ function simulate(p) {
     if (w <= 0) { why = 'torque'; out.push(row); break; }
     row.v = p.pitch / 10 * w / (2 * Math.PI) * (1 - slip);
     out.push(row);
-    if (row.v < .02 && z < p.target) { why = f.pull * f.tPull > tMax - f.tSkin ? 'torque' : 'push'; break; }
+    if (row.v < crawl && z < p.target) { why = torque / tMax > slip ? 'torque' : 'push'; break; }
     if (z >= p.target) { why = 'done'; break; }
     wh += p.volts * row.mA / 1000 * p.power / 100 * dt / 3600;
-    z += row.v * dt; t += dt;
+    const left = p.target - z;              // the last step is shortened to land on the target
+    if (row.v * dt >= left) { t += left / row.v; z = p.target; } else { t += dt; z += row.v * dt; }
   }
   return { rows: out, why, depth: z, time: t, wh, torque: Math.max(...out.map(r => r.torque)), mA: Math.max(...out.map(r => r.mA)) };
 }
 function minCleared(p) {                    // least sand clearing (%) that still reaches the target
   if (simulate({ ...p, cleared: 100 }).why !== 'done') return null;
+  if (simulate({ ...p, cleared: 0 }).why === 'done') return 0;
   let a = 0, b = 100;
   while (b - a > .5) { const m = (a + b) / 2; simulate({ ...p, cleared: m }).why === 'done' ? b = m : a = m; }
   return Math.ceil(b);

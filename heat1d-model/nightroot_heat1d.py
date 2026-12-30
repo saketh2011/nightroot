@@ -6,12 +6,15 @@ Makes: nightroot_heat1d.csv and nightroot_heat1d.png
 """
 import copy
 import csv
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from heat1d import Configurator, Model, planets
+
+HERE = Path(__file__).parent
 
 # ---- Settings you can change ----
 LATITUDE_DEG = 0                                   # 0 = lunar equator
@@ -77,8 +80,8 @@ for d in DEPTHS_CM:
     print(f"{d:>5} cm {lo:7.1f} K ({lo - 273.15:6.1f} C) {mean:7.1f} K {hi:7.1f} K {hi - lo:6.1f} K")
     rows.append([d] + [round(float(v), 1) for v in (lo, lo - 273.15, mean, hi, hi - lo)])
 
-with open("nightroot_heat1d.csv", "w", newline="") as f:
-    w = csv.writer(f)
+with open(HERE / "nightroot_heat1d.csv", "w", newline="") as f:
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(["depth_cm", "coldest_K", "coldest_C", "average_K", "hottest_K", "swing_K"])
     w.writerows(rows)
 
@@ -95,5 +98,5 @@ ax.set(xlim=(0, 24), xticks=[0, 6, 12, 18, 24],
 ax.grid(alpha=0.25)
 ax.legend(loc="center left", bbox_to_anchor=(1, 0.5), frameon=False)
 fig.tight_layout()
-fig.savefig("nightroot_heat1d.png", dpi=160)
+fig.savefig(HERE / "nightroot_heat1d.png", dpi=160)
 print("\nSaved nightroot_heat1d.csv and nightroot_heat1d.png")

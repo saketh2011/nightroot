@@ -4,9 +4,9 @@ A free browser simulator for anything that screws itself into dry sand. It estim
 
 ## Run it
 
-Download this folder and open `index.html` in a browser. Nothing to install.
+Download the whole folder and open `index.html` in a browser. Nothing to install.
 
-To use your own design, open **Enter your own digger** and type in your sizes, weight and motor. Then use **Measure your own sand** lower on the page to set the sand stiffness.
+Choose a digger and a world at the top. The replay speeds up on long digs, and you can pause it or drag to any moment. To use your own design, choose **Your own** and type in your sizes, weight and motor. Then use **Measure your own sand** lower on the page to set the sand stiffness.
 
 ## Use it from code
 
@@ -30,7 +30,7 @@ console.log(minExtra(digger));   // least added weight in kg (null if over 40)
 | `push` | The auger could not pull any harder |
 | `time` | Still digging after 10 minutes |
 
-`r.rows` has every 0.1 s step: time `t`, depth `z`, `torque` (N·cm), `mA`, and the forces in N.
+`r.rows` has every 0.1 s step (the last one is shorter when it reaches the target): time `t`, depth `z`, `torque` (N·cm), `mA`, and the forces in N.
 
 ## Settings
 
@@ -56,6 +56,10 @@ console.log(minExtra(digger));   // least added weight in kg (null if over 40)
 ## How it works
 
 Resistive force theory: the sand's push on each small piece of the nose grows with depth and depends on the piece's tilt and direction. The coefficients are the generic values from Li, Zhang and Goldman, "A Terradynamics of Legged Locomotion on Granular Media," *Science* 339, 2013 ([arXiv:1303.7065](https://arxiv.org/abs/1303.7065)).
+
+## Tests
+
+`node --test` in this folder checks the published results and the edge cases. It needs Node 18 or newer and nothing else.
 
 ## Limits
 

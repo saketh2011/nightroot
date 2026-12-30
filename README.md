@@ -11,7 +11,7 @@ This repo has two tools:
 
 ## Use it in your own project
 
-The dig simulator can be used for burrowing robots, buried sensors, ground anchors or a class project. Download the repo, open `dig-simulator/index.html` and choose **Enter your own digger**. The [simulator README](dig-simulator/README.md) shows how to use it from code.
+The dig simulator can be used for burrowing robots, buried sensors, ground anchors or a class project. Download the repo, open `dig-simulator/index.html` and choose **Your own**. The [simulator README](dig-simulator/README.md) shows how to use it from code.
 
 It has not been checked against real digs yet. If you test it against one, please open an issue with your settings and readings, even if the match is bad.
 

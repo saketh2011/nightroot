@@ -24,7 +24,7 @@ nose,stiffness_N_cm3,cleared_pct,depth_cm,reached_30cm,seconds_to_30cm,reached_4
 76 mm (current),0.2,5,13.3,no,,no,auger pull,0.59,729
 76 mm (current),0.2,10,13.6,no,,no,auger pull,0.61,752
 76 mm (current),0.2,15,13.9,no,,no,auger pull,0.63,774
-76 mm (current),0.2,20,14.3,no,,no,auger pull,0.64,793
+76 mm (current),0.2,20,14.3,no,,no,motor torque,0.64,793
 76 mm (current),0.2,25,14.7,no,,no,motor torque,0.66,808
 76 mm (current),0.2,30,15.1,no,,no,motor torque,0.67,819
 76 mm (current),0.2,35,15.6,no,,no,motor torque,0.67,826
@@ -107,7 +107,7 @@ nose,stiffness_N_cm3,cleared_pct,depth_cm,reached_30cm,seconds_to_30cm,reached_4
 80 mm,0.15,0,14.1,no,,no,auger pull,0.59,732
 80 mm,0.15,5,14.5,no,,no,auger pull,0.61,756
 80 mm,0.15,10,14.9,no,,no,auger pull,0.63,778
-80 mm,0.15,15,15.3,no,,no,auger pull,0.65,797
+80 mm,0.15,15,15.3,no,,no,motor torque,0.65,797
 80 mm,0.15,20,15.7,no,,no,motor torque,0.66,811
 80 mm,0.15,25,16.2,no,,no,motor torque,0.67,821
 80 mm,0.15,30,16.6,no,,no,motor torque,0.67,828
@@ -125,7 +125,7 @@ nose,stiffness_N_cm3,cleared_pct,depth_cm,reached_30cm,seconds_to_30cm,reached_4
 80 mm,0.15,90,32.8,yes,19.6,no,motor torque,0.69,851
 80 mm,0.15,95,37.6,yes,15.2,no,motor torque,0.69,852
 80 mm,0.15,100,44.8,yes,14.4,no,motor torque,0.69,852
-80 mm,0.2,0,13.3,no,,no,auger pull,0.65,796
+80 mm,0.2,0,13.3,no,,no,motor torque,0.65,796
 80 mm,0.2,5,13.5,no,,no,motor torque,0.65,806
 80 mm,0.2,10,13.8,no,,no,motor torque,0.66,815
 80 mm,0.2,15,14.1,no,,no,motor torque,0.67,822
@@ -442,7 +442,7 @@ nose,stiffness_N_cm3,cleared_pct,depth_cm,reached_30cm,seconds_to_30cm,reached_4
 85 mm wide center,0.15,100,37.4,yes,17.3,no,motor torque,0.69,852
 85 mm wide center,0.2,0,11.8,no,,no,auger pull,0.59,736
 85 mm wide center,0.2,5,12.2,no,,no,auger pull,0.62,772
-85 mm wide center,0.2,10,12.7,no,,no,auger pull,0.65,798
+85 mm wide center,0.2,10,12.7,no,,no,motor torque,0.65,798
 85 mm wide center,0.2,15,13.1,no,,no,motor torque,0.66,814
 85 mm wide center,0.2,20,13.5,no,,no,motor torque,0.67,825
 85 mm wide center,0.2,25,13.9,no,,no,motor torque,0.68,831
@@ -462,7 +462,7 @@ nose,stiffness_N_cm3,cleared_pct,depth_cm,reached_30cm,seconds_to_30cm,reached_4
 85 mm wide center,0.2,95,32.2,yes,20.3,no,motor torque,0.69,852
 85 mm wide center,0.2,100,37.4,yes,17.3,no,motor torque,0.69,852
 85 mm wide center,0.25,0,11.1,no,,no,auger pull,0.62,769
-85 mm wide center,0.25,5,11.4,no,,no,auger pull,0.64,793
+85 mm wide center,0.25,5,11.4,no,,no,motor torque,0.64,793
 85 mm wide center,0.25,10,11.7,no,,no,motor torque,0.66,810
 85 mm wide center,0.25,15,12.0,no,,no,motor torque,0.67,821
 85 mm wide center,0.25,20,12.3,no,,no,motor torque,0.67,829
